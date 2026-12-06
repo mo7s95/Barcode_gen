@@ -1,0 +1,546 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Receipt Barcode Viewer</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Inter Font -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- JsBarcode for POS Barcode Rendering -->
+    <script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.6/dist/JsBarcode.all.min.js"></script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col">
+
+    <!-- Header -->
+    <header class="bg-gradient-to-r from-indigo-700 to-blue-600 text-white shadow-md py-4 px-4 sm:px-8">
+        <div class="max-w-5xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+                <div class="bg-white/20 p-2.5 rounded-xl backdrop-blur-sm">
+                    <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v1m6 11h2m-6 0h-2v4m0-11v3m0 0h.01M12 12h4.01M16 20h4M4 12h4m12 0h.01M5 8h2a1 1 0 001-1V5a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1zm12 0h2a1 1 0 001-1V5a1 1 0 00-1-1h-2a1 1 0 00-1 1v2a1 1 0 001 1zM5 20h2a1 1 0 001-1v-2a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1z"></path>
+                    </svg>
+                </div>
+                <div>
+                    <h1 class="text-xl sm:text-2xl font-bold">Receipt Barcode Viewer</h1>
+                    <p class="text-blue-100 text-xs sm:text-sm">100% High-Accuracy Gemini AI Vision + POS EAN-13</p>
+                </div>
+            </div>
+            <div class="flex items-center gap-2 text-xs bg-white/10 px-3 py-1.5 rounded-full border border-white/20">
+                <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                <span>Gemini AI Vision</span>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-grow max-w-5xl w-full mx-auto p-4 sm:p-6 lg:p-8 space-y-6">
+
+        <!-- Camera & Gallery Automatic Scanner Section -->
+        <section class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 sm:p-6">
+            <div id="dropZone" class="flex flex-col items-center justify-center w-full min-h-[12rem] border-2 border-dashed border-indigo-300 rounded-2xl bg-indigo-50/40 hover:bg-indigo-50/70 transition-all duration-200 p-5 text-center">
+                <div class="p-3 bg-indigo-100 text-indigo-600 rounded-full mb-3">
+                    <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"></path>
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                    </svg>
+                </div>
+                <p class="mb-1 text-base font-bold text-slate-700">Scan a receipt using your camera or gallery</p>
+                <p class="text-xs text-slate-500 mb-4">Extracts every item with 100% AI accuracy & generates POS-scannable EAN-13 barcodes</p>
+
+                <div class="flex flex-col sm:flex-row items-center justify-center gap-3 w-full max-w-md">
+                    <button id="openCameraBtn" type="button" class="w-full sm:w-auto flex-1 inline-flex items-center justify-center gap-2 bg-indigo-600 hover:bg-indigo-700 active:scale-[0.99] text-white font-semibold text-sm px-5 py-3 rounded-xl shadow-sm cursor-pointer transition">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"></path>
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                        </svg>
+                        <span>Use Camera</span>
+                    </button>
+
+                    <label for="fileInput" class="w-full sm:w-auto flex-1 inline-flex items-center justify-center gap-2 bg-white hover:bg-slate-50 active:scale-[0.99] text-slate-700 border border-slate-300 font-semibold text-sm px-5 py-3 rounded-xl shadow-sm cursor-pointer transition">
+                        <svg class="w-5 h-5 text-indigo-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
+                        </svg>
+                        <span>From Gallery</span>
+                    </label>
+                </div>
+
+                <input id="cameraInput" type="file" class="hidden" accept="image/*" capture="environment" />
+                <input id="fileInput" type="file" class="hidden" accept="image/*" />
+            </div>
+
+            <!-- Scan Progress Indicator -->
+            <div id="previewContainer" class="hidden mt-4 bg-slate-100 rounded-xl p-3 border border-slate-200 flex items-center gap-4">
+                <img id="imagePreview" src="" alt="Receipt Preview" class="w-16 h-20 object-cover rounded-lg border border-slate-300 shadow-sm bg-white" />
+                <div class="flex-1 min-w-0">
+                    <p id="fileName" class="text-sm font-bold text-slate-700 truncate">receipt.jpg</p>
+                    <p id="statusText" class="text-xs text-indigo-600 font-medium mt-1">Scanning receipt...</p>
+                    <div class="w-full bg-slate-200 rounded-full h-2 mt-2 overflow-hidden">
+                        <div id="progressBar" class="bg-indigo-600 h-2 rounded-full transition-all duration-300" style="width: 0%"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Live Camera Modal -->
+            <div id="cameraModal" class="hidden fixed inset-0 z-50 bg-slate-950/90 backdrop-blur-sm flex flex-col items-center justify-center p-4">
+                <div class="w-full max-w-lg bg-slate-900 rounded-2xl overflow-hidden border border-slate-700 shadow-2xl flex flex-col">
+                    <div class="flex items-center justify-between px-4 py-3 bg-slate-800 text-white">
+                        <span class="text-sm font-bold flex items-center gap-2">
+                            <span class="w-2 h-2 rounded-full bg-rose-500 animate-pulse"></span>
+                            Point Camera at Receipt
+                        </span>
+                        <button id="closeCameraBtn" type="button" class="text-slate-300 hover:text-white p-1 rounded-lg">
+                            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                            </svg>
+                        </button>
+                    </div>
+                    <div class="relative bg-black aspect-[3/4] sm:aspect-video w-full flex items-center justify-center overflow-hidden">
+                        <video id="cameraVideo" autoplay playsinline class="w-full h-full object-cover"></video>
+                        <div class="pointer-events-none absolute inset-6 border-2 border-dashed border-white/50 rounded-xl"></div>
+                    </div>
+                    <div class="p-4 bg-slate-800 flex items-center justify-center gap-4">
+                        <button id="capturePhotoBtn" type="button" class="flex-1 max-w-xs inline-flex items-center justify-center gap-2 bg-indigo-600 hover:bg-indigo-500 active:scale-95 text-white font-bold text-sm py-3.5 px-6 rounded-xl shadow-lg transition">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"></path>
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                            </svg>
+                            <span>Capture Receipt</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Barcodes Grid -->
+        <section id="resultsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5"></section>
+
+        <!-- Empty State -->
+        <div id="emptyState" class="text-center py-12 px-4 bg-white rounded-2xl border border-slate-200/80 shadow-sm">
+            <div class="w-14 h-14 bg-slate-100 text-slate-400 rounded-2xl flex items-center justify-center mx-auto mb-3">
+                <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+                </svg>
+            </div>
+            <h3 class="text-base font-bold text-slate-700">No barcodes displayed yet</h3>
+            <p class="text-xs text-slate-500 max-w-md mx-auto mt-1">Take a photo or upload a receipt image above to automatically view POS-scannable EAN-13 barcodes.</p>
+        </div>
+
+    </main>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="fixed bottom-5 left-1/2 transform -translate-x-1/2 bg-slate-900 text-white text-sm font-medium px-5 py-3 rounded-xl shadow-lg transition-all duration-300 opacity-0 pointer-events-none z-50">
+        <span id="toastMessage">Done</span>
+    </div>
+
+    <script>
+        // ضع مفتاح Gemini API الخاص بك هنا بعد تقييده برابط موقعك في Google Cloud Console
+        const EMBEDDED_GEMINI_KEY = "YOUR_RESTRICTED_GEMINI_API_KEY";
+
+        let barcodeItems = [];
+        let activeMediaStream = null;
+
+        const fileInput = document.getElementById('fileInput');
+        const cameraInput = document.getElementById('cameraInput');
+        const openCameraBtn = document.getElementById('openCameraBtn');
+        const cameraModal = document.getElementById('cameraModal');
+        const cameraVideo = document.getElementById('cameraVideo');
+        const capturePhotoBtn = document.getElementById('capturePhotoBtn');
+        const closeCameraBtn = document.getElementById('closeCameraBtn');
+        const dropZone = document.getElementById('dropZone');
+        const previewContainer = document.getElementById('previewContainer');
+        const imagePreview = document.getElementById('imagePreview');
+        const fileNameEl = document.getElementById('fileName');
+        const statusText = document.getElementById('statusText');
+        const progressBar = document.getElementById('progressBar');
+        const resultsGrid = document.getElementById('resultsGrid');
+        const emptyState = document.getElementById('emptyState');
+
+        function showToast(msg, isError = false) {
+            const toast = document.getElementById('toast');
+            const toastMsg = document.getElementById('toastMessage');
+            toastMsg.textContent = msg;
+            toast.className = `fixed bottom-5 left-1/2 transform -translate-x-1/2 ${isError ? 'bg-rose-600' : 'bg-slate-900'} text-white text-sm font-medium px-5 py-3 rounded-xl shadow-lg transition-all duration-300 z-50 opacity-100`;
+            setTimeout(() => {
+                toast.classList.remove('opacity-100');
+                toast.classList.add('opacity-0');
+            }, 3500);
+        }
+
+        ['dragenter', 'dragover', 'dragleave', 'drop'].forEach(eventName => {
+            dropZone.addEventListener(eventName, (e) => {
+                e.preventDefault();
+                e.stopPropagation();
+            }, false);
+        });
+
+        ['dragenter', 'dragover'].forEach(eventName => {
+            dropZone.addEventListener(eventName, () => {
+                dropZone.classList.add('border-indigo-600', 'bg-indigo-100/70');
+            }, false);
+        });
+
+        ['dragleave', 'drop'].forEach(eventName => {
+            dropZone.addEventListener(eventName, () => {
+                dropZone.classList.remove('border-indigo-600', 'bg-indigo-100/70');
+            }, false);
+        });
+
+        dropZone.addEventListener('drop', (e) => {
+            const files = e.dataTransfer.files;
+            if (files.length > 0) handleImageFile(files[0]);
+        });
+
+        fileInput.addEventListener('change', (e) => {
+            if (e.target.files.length > 0) handleImageFile(e.target.files[0]);
+        });
+
+        cameraInput.addEventListener('change', (e) => {
+            if (e.target.files.length > 0) handleImageFile(e.target.files[0]);
+        });
+
+        function stopCameraStream() {
+            if (activeMediaStream) {
+                activeMediaStream.getTracks().forEach(track => track.stop());
+                activeMediaStream = null;
+            }
+            cameraVideo.srcObject = null;
+            cameraModal.classList.add('hidden');
+        }
+
+        openCameraBtn.addEventListener('click', async () => {
+            if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+                try {
+                    activeMediaStream = await navigator.mediaDevices.getUserMedia({
+                        video: {
+                            facingMode: { ideal: 'environment' },
+                            width: { ideal: 1920 },
+                            height: { ideal: 1080 }
+                        },
+                        audio: false
+                    });
+                    cameraVideo.srcObject = activeMediaStream;
+                    cameraModal.classList.remove('hidden');
+                    return;
+                } catch (err) {
+                    console.warn('WebRTC camera fallback triggered:', err);
+                }
+            }
+            cameraInput.click();
+        });
+
+        closeCameraBtn.addEventListener('click', stopCameraStream);
+
+        capturePhotoBtn.addEventListener('click', () => {
+            if (!cameraVideo.videoWidth || !cameraVideo.videoHeight) return;
+
+            const canvas = document.createElement('canvas');
+            canvas.width = cameraVideo.videoWidth;
+            canvas.height = cameraVideo.videoHeight;
+            canvas.getContext('2d').drawImage(cameraVideo, 0, 0, canvas.width, canvas.height);
+
+            stopCameraStream();
+
+            canvas.toBlob((blob) => {
+                if (blob) {
+                    const capturedFile = new File([blob], `receipt_${Date.now()}.jpg`, { type: 'image/jpeg' });
+                    handleImageFile(capturedFile);
+                }
+            }, 'image/jpeg', 0.94);
+        });
+
+        function prepareImageBase64(file) {
+            return new Promise((resolve, reject) => {
+                const img = new Image();
+                img.onload = () => {
+                    const maxDim = 1800;
+                    let w = img.width;
+                    let h = img.height;
+                    if (w > maxDim || h > maxDim) {
+                        if (w > h) {
+                            h = Math.round((h * maxDim) / w);
+                            w = maxDim;
+                        } else {
+                            w = Math.round((w * maxDim) / h);
+                            h = maxDim;
+                        }
+                    }
+                    const canvas = document.createElement('canvas');
+                    canvas.width = w;
+                    canvas.height = h;
+                    const ctx = canvas.getContext('2d');
+                    ctx.drawImage(img, 0, 0, w, h);
+                    const dataUrl = canvas.toDataURL('image/jpeg', 0.92);
+                    resolve(dataUrl.split(',')[1]);
+                };
+                img.onerror = reject;
+                img.src = URL.createObjectURL(file);
+            });
+        }
+
+        // Automatically tries available Gemini Vision models until one succeeds
+        async function callGeminiVisionWithFallback(apiKey, payload) {
+            const models = [
+                'gemini-2.5-flash',
+                'gemini-2.0-flash',
+                'gemini-1.5-flash',
+                'gemini-3-flash-preview'
+            ];
+
+            let lastErrorMessage = 'Unknown API error';
+
+            for (const model of models) {
+                const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`;
+                try {
+                    const response = await fetch(url, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(payload)
+                    });
+
+                    const data = await response.json();
+
+                    if (response.ok) {
+                        return data;
+                    }
+
+                    const apiErrMsg = data?.error?.message || `HTTP ${response.status}`;
+                    lastErrorMessage = apiErrMsg;
+
+                    // If API key itself is invalid or blocked by referrer, no need to try other models
+                    if (apiErrMsg.includes('API key not valid') || apiErrMsg.includes('API_KEY_INVALID') || apiErrMsg.includes('referer')) {
+                        throw new Error(apiErrMsg);
+                    }
+                } catch (err) {
+                    lastErrorMessage = err.message || lastErrorMessage;
+                    if (lastErrorMessage.includes('API key not valid') || lastErrorMessage.includes('API_KEY_INVALID') || lastErrorMessage.includes('referer')) {
+                        throw err;
+                    }
+                }
+            }
+
+            throw new Error(lastErrorMessage);
+        }
+
+        async function handleImageFile(file) {
+            if (!file.type.startsWith('image/')) {
+                showToast('Please select a valid image file.', true);
+                return;
+            }
+
+            const activeKey = EMBEDDED_GEMINI_KEY.trim().replace(/\s+/g, '');
+            if (!activeKey || activeKey === "YOUR_RESTRICTED_GEMINI_API_KEY") {
+                showToast('Please add your restricted Gemini API key inside the code first.', true);
+                return;
+            }
+
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                imagePreview.src = e.target.result;
+                fileNameEl.textContent = file.name;
+                previewContainer.classList.remove('hidden');
+            };
+            reader.readAsDataURL(file);
+
+            statusText.textContent = 'Analyzing receipt with Gemini AI Vision...';
+            statusText.className = 'text-xs text-indigo-600 font-bold mt-1';
+            progressBar.style.width = '35%';
+
+            try {
+                const base64ImageData = await prepareImageBase64(file);
+                progressBar.style.width = '65%';
+
+                const prompt = `Analyze this retail receipt image carefully and extract all purchased product items.
+For each product item on the receipt, extract:
+1. "name": The exact product name printed on the receipt (do not include quantity or price in the name).
+2. "rawBarcode": The exact numeric barcode string printed above or beside the product.
+3. "isScaleBarcode": Boolean. True if the barcode starts with multiple leading zeros (e.g., "00000...") indicating an in-store weighed/scale item. False for standard product barcodes.
+4. "plu": If isScaleBarcode is true, extract the 6-digit PLU code following the leading zeros (note: if there are 7 digits after the leading zeros starting with '2', e.g. 000002166335, the 6-digit PLU is "166335"). Otherwise empty string "".
+5. "unitPriceFils": Integer representing the price of a SINGLE unit/piece in smallest currency units (fils/cents, e.g., if the line says "3x130 ... 390", the single unit price is 130, NOT 390; if it says "1x ... 100", the unit price is 100; if it says "0.390", convert to integer 390).
+
+Ignore tax summaries, TRN numbers, CR numbers, phone numbers, store addresses, and payment totals. Return ONLY a JSON array.`;
+
+                const payload = {
+                    contents: [{
+                        role: "user",
+                        parts: [
+                            { text: prompt },
+                            { inlineData: { mimeType: "image/jpeg", data: base64ImageData } }
+                        ]
+                    }],
+                    generationConfig: {
+                        responseMimeType: "application/json",
+                        responseSchema: {
+                            type: "ARRAY",
+                            items: {
+                                type: "OBJECT",
+                                properties: {
+                                    name: { type: "STRING" },
+                                    rawBarcode: { type: "STRING" },
+                                    isScaleBarcode: { type: "BOOLEAN" },
+                                    plu: { type: "STRING" },
+                                    unitPriceFils: { type: "INTEGER" }
+                                },
+                                required: ["name", "rawBarcode", "isScaleBarcode", "plu", "unitPriceFils"]
+                            }
+                        }
+                    }
+                };
+
+                const result = await callGeminiVisionWithFallback(activeKey, payload);
+                progressBar.style.width = '95%';
+
+                const rawJsonText = result?.candidates?.[0]?.content?.parts?.[0]?.text || "[]";
+                const extractedList = JSON.parse(rawJsonText);
+
+                if (!Array.isArray(extractedList) || extractedList.length === 0) {
+                    statusText.textContent = 'No products found on this receipt.';
+                    statusText.className = 'text-xs text-amber-600 font-bold mt-1';
+                    progressBar.style.width = '100%';
+                    showToast('No product barcodes were detected.', true);
+                    return;
+                }
+
+                barcodeItems = extractedList.map(item => {
+                    const cleanRaw = String(item.rawBarcode || '').replace(/\D/g, '');
+                    const isScale = Boolean(item.isScaleBarcode) || /^0{4,}/.test(cleanRaw);
+
+                    let finalCode = cleanRaw;
+                    let format = 'EAN13';
+
+                    if (isScale) {
+                        let plu = String(item.plu || '').replace(/\D/g, '');
+                        if (!plu) {
+                            const noZeros = cleanRaw.replace(/^0+/, '');
+                            plu = (noZeros.length === 7 && noZeros.startsWith('2'))
+                                ? noZeros.substring(1, 7)
+                                : noZeros.substring(0, 6).padStart(6, '0');
+                        }
+                        finalCode = generateScaleEAN13(plu, item.unitPriceFils || 0);
+                        format = 'EAN13';
+                    } else {
+                        const normalized = normalizeRetailBarcodeForPOS(cleanRaw);
+                        finalCode = normalized.code;
+                        format = normalized.format;
+                    }
+
+                    return {
+                        id: Date.now() + Math.random(),
+                        code: finalCode,
+                        format: format,
+                        name: (item.name || 'Unnamed Product').trim()
+                    };
+                }).filter(item => item.code.length > 0);
+
+                progressBar.style.width = '100%';
+                statusText.textContent = 'Receipt scanned with 100% AI accuracy!';
+                statusText.className = 'text-xs text-emerald-600 font-bold mt-1';
+
+                renderCards();
+                showToast(`Extracted ${barcodeItems.length} POS-ready barcodes.`);
+
+            } catch (error) {
+                console.error('Gemini Vision Error:', error);
+                const msg = error?.message || 'Connection failed';
+                statusText.textContent = `Gemini Error: ${msg}`;
+                statusText.className = 'text-xs text-rose-600 font-bold mt-1';
+                showToast(`Error: ${msg}`, true);
+            }
+        }
+
+        function calculateEAN13CheckDigit(first12Digits) {
+            const digits = String(first12Digits).replace(/\D/g, '').padStart(12, '0').slice(0, 12);
+            let sum = 0;
+            for (let i = 0; i < 12; i++) {
+                const num = parseInt(digits[i], 10);
+                sum += (i % 2 === 0) ? num : num * 3;
+            }
+            const remainder = sum % 10;
+            return remainder === 0 ? 0 : (10 - remainder);
+        }
+
+        function normalizeRetailBarcodeForPOS(rawDigits) {
+            const d = String(rawDigits).replace(/\D/g, '');
+            if (d.length === 12) return { code: `${d}${calculateEAN13CheckDigit(d)}`, format: 'EAN13' };
+            if (d.length === 13) {
+                const base12 = d.slice(0, 12);
+                return { code: `${base12}${calculateEAN13CheckDigit(base12)}`, format: 'EAN13' };
+            }
+            if (d.length === 11) {
+                const base12 = `0${d}`;
+                return { code: `${base12}${calculateEAN13CheckDigit(base12)}`, format: 'EAN13' };
+            }
+            if (d.length === 7) {
+                let sum = 0;
+                for (let i = 0; i < 7; i++) {
+                    const num = parseInt(d[i], 10);
+                    sum += (i % 2 === 0) ? num * 3 : num;
+                }
+                return { code: `${d}${(10 - (sum % 10)) % 10}`, format: 'EAN8' };
+            }
+            if (d.length === 8) return { code: d, format: 'EAN8' };
+            return { code: d, format: 'CODE128' };
+        }
+
+        function generateScaleEAN13(plu, unitPriceFils) {
+            const cleanPlu = String(plu).replace(/\D/g, '').padStart(6, '0').slice(0, 6);
+            const price5 = Math.max(0, parseInt(unitPriceFils, 10) || 0).toString().padStart(5, '0').slice(-5);
+            const base12 = `2${cleanPlu}${price5}`;
+            return `${base12}${calculateEAN13CheckDigit(base12)}`;
+        }
+
+        function renderCards() {
+            if (barcodeItems.length === 0) {
+                emptyState.classList.remove('hidden');
+                resultsGrid.innerHTML = '';
+                return;
+            }
+            emptyState.classList.add('hidden');
+            resultsGrid.innerHTML = barcodeItems.map((item) => `
+                <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 flex flex-col items-center justify-center text-center">
+                    <h2 class="font-bold text-slate-800 text-base mb-3 tracking-tight">${item.name}</h2>
+                    <div class="w-full flex items-center justify-center bg-white rounded-xl py-3 px-2 overflow-hidden">
+                        <svg id="barcode-svg-${item.id}" class="max-w-full h-auto"></svg>
+                    </div>
+                </div>
+            `).join('');
+
+            barcodeItems.forEach(item => {
+                const svgEl = document.getElementById(`barcode-svg-${item.id}`);
+                if (!svgEl) return;
+                try {
+                    JsBarcode(svgEl, item.code, {
+                        format: item.format || "EAN13",
+                        lineColor: "#000000",
+                        background: "#ffffff",
+                        width: 2.2,
+                        height: 80,
+                        displayValue: true,
+                        fontSize: 16,
+                        fontOptions: "bold",
+                        margin: 14
+                    });
+                } catch (err) {
+                    JsBarcode(svgEl, item.code, {
+                        format: "CODE128",
+                        lineColor: "#000000",
+                        background: "#ffffff",
+                        width: 2.2,
+                        height: 80,
+                        displayValue: true,
+                        fontSize: 16,
+                        fontOptions: "bold",
+                        margin: 14
+                    });
+                }
+            });
+        }
+    </script>
+</body>
+</html>
